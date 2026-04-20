@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>m-epbih Final Pro</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #f36f21;
+            --epbih-blue: #003a70;
+            --ios-gray: #8e8e93;
+            --ios-bg: #f2f2f7;
+            --border: #e5e5ea;
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; background-color: white; color: #000; overflow-x: hidden;
+        }
+
+        header {
+            padding: 55px 20px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; border-bottom: 0.5px solid var(--border);
+        }
+
+        .logo-img { height: 32px; }
+        .menu-btn { color: var(--epbih-blue); font-size: 28px; cursor: pointer; }
+
+        .grid-container {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 1px; background-color: var(--border); border-bottom: 1px solid var(--border);
+        }
+
+        .grid-item {
+            background: white; padding: 32px 15px; text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .grid-item i { font-size: 42px; color: var(--primary-orange); margin-bottom: 12px; }
+        .grid-item h3 { margin: 0; font-size: 14px; font-weight: 600; color: #333; }
+        .grid-item p { margin: 4px 0 0; font-size: 11px; color: var(--primary-orange); line-height: 1.2; }
+
+        #account-view {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 1000; overflow-y: auto;
+        }
+
+        .nav-bar {
+            position: sticky; top: 0; background: #fff; padding: 55px 15px 15px;
+            display: flex; align-items: center; border-bottom: 0.5px solid var(--border); z-index: 10;
+        }
+
+        .nav-bar i { color: var(--epbih-blue); margin-right: 15px; font-size: 28px; cursor: pointer; }
+
+        .hero-img {
+            width: 100%; height: 210px;
+            background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.2)), 
+                        url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800');
+            background-size: cover; background-position: center;
+        }
+
+        .selector {
+            padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;
+            background: #fff; border-bottom: 8px solid var(--ios-bg);
+        }
+
+        .selector h2 { margin: 0; font-size: 17px; color: var(--epbih-blue); text-transform: uppercase; letter-spacing: -0.2px; }
+        .selector span { font-size: 13px; color: var(--ios-gray); }
+
+        .balance-strip {
+            padding: 15px 20px; font-size: 14px; background: #fff; border-bottom: 1px solid var(--border);
+        }
+
+        .t-card { border-bottom: 8px solid var(--ios-bg); }
+        .t-head {
+            background: #fcfcfc; padding: 10px 20px; display: flex; justify-content: space-between;
+            font-size: 13px; color: #666; border-bottom: 0.5px solid #eee;
+        }
+        .t-body { padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .t-amount { font-size: 20px; font-weight: 700; color: var(--epbih-blue); }
+        .t-dl { color: var(--primary-orange); font-size: 24px; cursor: pointer; }
+
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); z-index: 2000; backdrop-filter: blur(4px);
+        }
+        .sheet {
+            position: fixed; bottom: -100%; left: 0; width: 100%;
+            background: #fff; border-radius: 12px 12px 0 0;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2001; padding-bottom: 40px;
+        }
+        .sheet.show { transform: translateY(-100%); bottom: 0; }
+        .handle { width: 36px; height: 5px; background: #d1d1d6; border-radius: 3px; margin: 10px auto; }
+        .option {
+            padding: 20px; font-size: 17px; display: flex; justify-content: space-between; border-bottom: 0.5px solid var(--border);
+        }
+        .option.active { font-weight: 600; color: var(--epbih-blue); }
+    </style>
+</head>
+<body>
+
+    <div id="home">
+        <header>
+            <i class="material-icons-outlined menu-btn">menu</i>
+            <img src="https://www.epbih.ba/templates/epbih/images/logo.png" class="logo-img">
+            <div style="width: 28px;"></div>
+        </header>
+
+        <div class="grid-container">
+            <div class="grid-item"><i class="material-icons-outlined">speed</i><h3>Očitanje brojila</h3><p>Dostavite podatke</p></div>
+            <div class="grid-item"><i class="material-icons-outlined">report_problem</i><h3>Prijava kvara</h3><p>Prijavite problem</p></div>
+            <div class="grid-item" onclick="toggleApp(true)"><i class="material-icons-outlined">description</i><h3>Pregled računa</h3><p>Stanje računa</p></div>
+            <div class="grid-item"><i class="material-icons-outlined">bar_chart</i><h3>Pregled potrošnje</h3><p>Vaša potrošnja</p></div>
+            <div class="grid-item"><i class="material-icons-outlined">history_edu</i><h3>Status zahtjeva</h3><p>Provjera online</p></div>
+            <div class="grid-item"><i class="material-icons-outlined">account_balance_wallet</i><h3>Način plaćanja</h3><p>Uputstva</p></div>
+        </div>
+    </div>
+
+    <div id="account-view">
+        <div class="nav-bar">
+            <i class="material-icons-outlined" onclick="toggleApp(false)">arrow_back_ios</i>
+            <span style="font-weight: 600; font-size: 17px;">Pregled računa</span>
+        </div>
+        <div class="hero-img"></div>
+        <div class="selector" onclick="toggleSheet(true)">
+            <div><h2 id="m-name">STAN</h2><span>Odabrano mjerno mjesto</span></div>
+            <i class="material-icons-outlined" style="color:#ccc">edit</i>
+        </div>
+        <div class="balance-strip" id="b-text">Stanje: <strong>0,00 KM</strong></div>
+        <div id="t-list"></div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleSheet(false)"></div>
+    <div class="sheet" id="sheet">
+        <div class="handle"></div>
+        <div style="padding: 10px 20px; color: #8e8e93; font-size: 13px; font-weight: 600;">ODABERITE MJERNO MJESTO</div>
+        <div id="m-options"></div>
+    </div>
+
+    <script>
+        const data = {
+            "Stan": { bal: "0,23 KM", date: "20.04.2026.", trans: [
+                {t:"Uplata", d:"06.04.2026.", v:"21,00 KM", dl:false},
+                {t:"Račun", d:"20.03.2026.", v:"20,86 KM", dl:true},
+                {t:"Uplata", d:"11.03.2026.", v:"45,60 KM", dl:false},
+                {t:"Račun", d:"18.02.2026.", v:"46,34 KM", dl:true},
+                {t:"Uplata", d:"13.02.2026.", v:"89,50 KM", dl:false},
+                {t:"Uplata", d:"28.01.2026.", v:"80,00 KM", dl:false},
+                {t:"Račun", d:"21.01.2026.", v:"89,45 KM", dl:true}
+            ]},
+            "STAN": { bal: "0,00 KM", date: "20.04.2026.", trans: [
+                {t:"Uplata", d:"8.04.2026.", v:"56,50 KM", dl:false},
+                {t:"Račun", d:"20.03.2026.", v:"56,09 KM", dl:true},
+                {t:"Uplata", d:"16.03.2026.", v:"-88,10 KM", dl:false},
+                {t:"Uplata", d:"16.03.2026.", v:"88,10 KM", dl:false},
+                {t:"Uplata", d:"11.03.2026.", v:"88,10 KM", dl:false},
+                {t:"Račun", d:"18.02.2026.", v:"88,14 KM", dl:true},
+                {t:"Uplata", d:"13.02.2026.", v:"148,20 KM", dl:false}
+            ]},
+            "Ziza": { bal: "-121,50 KM", date: "14.04.2026.", trans: [
+                {t:"Račun", d:"14.04.2026.", v:"129,19 KM", dl:true},
+                {t:"Uplata", d:"07.04.2026.", v:"129,09 KM", dl:false},
+                {t:"Račun", d:"16.03.2026.", v:"129,09 KM", dl:true},
+                {t:"Uplata", d:"06.03.2026.", v:"195,59 KM", dl:false},
+                {t:"Račun", d:"12.02.2026.", v:"195,59 KM", dl:true}
+            ]},
+            "Kuca": { bal: "0,64 KM", date: "20.04.2026.", trans: [
+                {t:"Uplata", d:"23.03.2026.", v:"119,00 KM", dl:false},
+                {t:"Račun", d:"17.03.2026.", v:"64,26 KM", dl:true},
+                {t:"Račun", d:"13.02.2026.", v:"61,60 KM", dl:true},
+                {t:"Uplata", d:"13.02.2026.", v:"80,90 KM", dl:false},
+                {t:"Račun", d:"16.01.2026.", v:"80,90 KM", dl:true},
+                {t:"Uplata", d:"12.01.2026.", v:"77,22 KM", dl:false}
+            ]}
+        };
+
+        let currentMeter = "STAN";
+
+        function toggleApp(show) { 
+            document.getElementById('account-view').style.display = show ? 'block' : 'none'; 
+            if(show) updateUI();
+        }
+
+        function toggleSheet(show) {
+            const sh = document.getElementById('sheet');
+            const ov = document.getElementById('overlay');
+            if(show) {
+                ov.style.display = 'block';
+                renderOpts();
+                setTimeout(() => sh.classList.add('show'), 10);
+            } else {
+                sh.classList.remove('show');
+                setTimeout(() => ov.style.display = 'none', 300);
+            }
+        }
+
+        function renderOpts() {
+            const names = Object.keys(data);
+            document.getElementById('m-options').innerHTML = names.map(n => `
+                <div class="option ${n===currentMeter?'active':''}" onclick="selectMeter('${n}')">
+                    ${n} ${n===currentMeter?'<i class="material-icons-outlined" style="font-size:22px;color:var(--epbih-blue)">check</i>':''}
+                </div>
+            `).join('');
+        }
+
+        function selectMeter(n) { currentMeter = n; updateUI(); toggleSheet(false); }
+
+        function updateUI() {
+            document.getElementById('m-name').innerText = currentMeter;
+            const d = data[currentMeter];
+            document.getElementById('b-text').innerHTML = `Stanje računa na dan ${d.date} iznosi: <strong>${d.bal}</strong>`;
+            document.getElementById('t-list').innerHTML = d.trans.map(t => `
+                <div class="t-card">
+                    <div class="t-head"><span>${t.t}</span><span>${t.d}</span></div>
+                    <div class="t-body">
+                        <span class="t-amount">${t.v}</span>
+                        ${t.dl?'<i class="material-icons-outlined t-dl">file_download</i>':''}
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
